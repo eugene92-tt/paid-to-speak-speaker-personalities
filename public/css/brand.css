@@ -12,3 +12,40 @@
 .portraits img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center 22%;border-radius:10px}
 .portraits li span{display:block;padding:10px 0}
 @media(max-width:800px){.topbar .brand img{height:48px}}
+
+/* UI refresh: retire the old green/cream theme remnants, one navy + blue system. */
+:root{--blue:#139bfd;--blue-tint:#e6f2fb;--focus:#0b6fc4}
+body{-webkit-font-smoothing:antialiased}
+#headline{letter-spacing:-.04em}h2,.journey h1{letter-spacing:-.035em}
+.eyebrow,.journey h1,.journey h2,.profile-panel .identity{text-wrap:balance}
+/* Buttons: one shape, lift on hover, press feedback. */
+.action,.outline{border-radius:100px;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+.action:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px -8px #139bfd99}
+.action:active:not(:disabled),.outline:active{transform:translateY(1px);box-shadow:none}
+/* Hero CTA inverted: navy is the highest-contrast fill on the light page. Copy stays as approved, shown in sentence case. */
+.hero-cta{background:var(--ink);color:#fff;padding-right:10px;letter-spacing:0;font-size:clamp(15px,1.2vw,17px)}
+.hero-cta span{text-transform:lowercase}.hero-cta span::first-letter{text-transform:uppercase}
+.hero-cta .icon{background:var(--blue);color:var(--ink);border-radius:50%;padding:9px;width:42px;height:42px;transition:transform .2s}
+.hero-cta:hover:not(:disabled){background:#0d2433;box-shadow:0 10px 24px -10px #06131bb3}
+.hero-cta:hover .icon{transform:translateX(3px)}
+/* Header and footer CTA filled blue so it reads as the primary action on dark. */
+.topbar .start,footer .outline{background:var(--blue);color:var(--ink);border-color:var(--blue)}
+.topbar .start:hover,footer .outline:hover{background:#51b7ff;border-color:#51b7ff;color:var(--ink)}
+/* Assessment: blue tints replace leftover greens. */
+#options label{background:#fff;border-color:#c5d3dc;transition:border-color .15s,background .15s}
+@media(hover:hover){#options label:hover{border-color:var(--blue);background:#f3f9fe}}
+#options label:has(:checked){background:var(--blue-tint);border-color:var(--ink)}
+.letter{background:#e8eef3}#options label::after{border-color:#8fa3b0}
+progress,progress::-webkit-progress-bar{background:#dbe5ec}
+#instruction{color:var(--text)}
+/* Result panels: one family, distinct per type. */
+.profile-panel{background:var(--blue-tint);color:var(--ink)}
+.profile-panel[data-type="B"]{background:#dff3f8;color:var(--ink)}
+.profile-panel[data-type="C"]{background:var(--ink);color:#fff}
+.profile-panel[data-type="D"]{background:#eceff7;color:var(--ink)}
+.receipt{background:var(--blue-tint);border-left-color:var(--blue)}
+#contact-fields input{background:#fff;transition:border-color .15s}#contact-fields input:hover{border-color:var(--text)}
+@media(prefers-reduced-motion:reduce){.action,.outline,.hero-cta .icon{transition:none}.action:hover,.action:active{transform:none}}
+#headline{font-size:clamp(30px,8.6vw,62px)}@media(min-width:741px){#headline{font-size:clamp(40px,4.6vw,66px)}}
+#options label:has(:checked){background:#d9ecfc}
+.how li::before{font-variant-numeric:tabular-nums;min-width:2ch}
