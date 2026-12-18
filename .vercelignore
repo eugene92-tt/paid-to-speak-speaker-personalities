@@ -1,0 +1,8 @@
+review-demo/
+integration/
+tests/
+docs/
+output/
+Screenshots/
+*.docx
+README.md
