@@ -7,7 +7,7 @@ function doPost(e){
     const envelope=JSON.parse(e.postData.contents);
     if(!config.PROFILE_SECRET || envelope.secret!==config.PROFILE_SECRET || !envelope.notice)throw Error();
     lock.waitLock(10000);
-    const tab=SpreadsheetApp.openById('1Jr11F4wub2_Orghj2qz2MbZqf19y201b_HA4erNWoGc').getSheetByName(config.TAB_NAME);
+    const tab=SpreadsheetApp.openById('1Jr11F4wub2_Orghj2qz2MbZqf19y2O1b_HA4erNWoGc').getSheetByName(config.TAB_NAME);
     const col=mapColumns(tab,config);
     return reply(processRequest(tab,col,envelope.data,envelope.notice));
   }catch{return reply({ok:false});}finally{if(lock.hasLock())lock.releaseLock();}
@@ -78,7 +78,7 @@ function retryPendingProfiles(){
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
     const cfg=PropertiesService.getScriptProperties().getProperties();
-    const tab=SpreadsheetApp.openById('1Jr11F4wub2_Orghj2qz2MbZqf19y201b_HA4erNWoGc').getSheetByName(cfg.TAB_NAME);
+    const tab=SpreadsheetApp.openById('1Jr11F4wub2_Orghj2qz2MbZqf19y2O1b_HA4erNWoGc').getSheetByName(cfg.TAB_NAME);
     const col=mapColumns(tab,cfg), data=tab.getDataRange().getValues();
     let batch=0;
     for(let i=1;i<data.length && batch<10;i++){
