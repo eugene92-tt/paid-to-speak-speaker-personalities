@@ -10,13 +10,12 @@ await page.locator('#speakers').scrollIntoViewIfNeeded();
 await page.waitForFunction(()=>[...document.querySelectorAll('.portraits img,.brand img')].every(i=>i.complete&&i.naturalWidth>0));
 assert.equal(await page.locator('.portraits img').count(),4);
 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-await snap('speakers');await page.locator('.hero-cta').click();for(let n=1;n<=10;n++){await page.locator('input[value=B]').click();await page.click('#next');}await passGate(page);
-assert.match(await page.locator('#result-title').innerText(),/Inspirational/);await snap('result');await page.click('#continue');
-assert(await page.locator('#email').isDisabled());assert(await page.locator('#lead-form button').isDisabled());assert.equal(await page.locator('[href="#staff"]').count(),0);
+await snap('speakers');await page.locator('.hero-cta').click();for(let n=1;n<=10;n++){await page.locator('input[value=B]').click();await page.click('#next');}assert(await page.locator('#contact').isHidden());await passGate(page);
+assert.match(await page.locator('#result-title').innerText(),/Inspirational/);assert(await page.locator('#email-note').isHidden());await snap('result');assert.equal(await page.locator('[href="#staff"]').count(),0);
 assert.equal(await page.locator('.skip').evaluate(a=>a.getBoundingClientRect().width),1);
 await page.locator('.skip').focus();assert(await page.locator('.skip').evaluate(a=>a.getBoundingClientRect().width>40));
 await page.keyboard.press('Enter');assert(await page.locator('#main').evaluate(m=>m===document.activeElement));
-await snap('contact');await page.click('#read-profile');assert.equal(await page.locator('#strengths li').count(),3);assert(await page.locator('#receipt').isHidden());
+await page.click('#continue');assert.equal(await page.locator('#strengths li').count(),3);assert(await page.locator('#receipt').isHidden());
 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
 await page.close();
 }
@@ -31,7 +30,6 @@ for (const letter of 'ABCD') {
   }
   await passGate(profilePage);
   await profilePage.click('#continue');
-  await profilePage.click('#read-profile');
   const expected = await profilePage.evaluate(key=>({profile:speakerProfiles[key],tip:developmentTips[key]}),letter);
   assert.equal(await profilePage.locator('#full-description').innerText(),expected.profile.description);
   assert.equal(await profilePage.locator('#recommendation').innerText(),expected.tip);
@@ -54,9 +52,10 @@ await live.route('https://pts.invalid/**',async route=>{
  await route.fulfill({path:file});
 });
 await live.goto('https://pts.invalid/?event=PTS-20261226&source=qr');
-await live.locator('.hero-cta').click();for(let n=0;n<10;n++){await live.locator('#options input').first().click();await live.click('#next');}await passGate(live);
-await live.click('#continue');await live.fill('#name','Sample Reader');await live.fill('#email','sample@example.invalid');await live.fill('#occupation','Sample educator');await live.fill('#mobile','abc');await live.click('#lead-form button');assert.equal(calls.length,0);
-await live.fill('#mobile','+60100000000');await live.click('#lead-form button');await live.waitForSelector('#contact .save-error:visible');await live.click('#lead-form button');await live.waitForSelector('#session:visible');
+await live.locator('.hero-cta').click();for(let n=0;n<10;n++){await live.locator('#options input').first().click();await live.click('#next');}
+await live.waitForSelector('#contact:visible');assert.equal(await live.locator('#read-profile').count(),0);await live.fill('#name','Sample Reader');await live.fill('#email','sample@example.invalid');await live.fill('#occupation','Sample educator');await live.fill('#mobile','abc');await live.click('#lead-form button');assert.equal(calls.length,0);
+await live.fill('#mobile','+60100000000');await live.click('#lead-form button');await live.waitForSelector('#contact .save-error:visible');await live.click('#lead-form button');await live.waitForSelector('#gate:visible');await passGate(live);
+assert.match(await live.locator('#email-note').innerText(),/email a copy of your full profile to sample@example.invalid shortly/);await live.click('#continue');await live.click('#edit-choice');
 assert.equal(calls[0].id,calls[1].id);assert.equal(calls[1].marketing,false);assert.equal(calls[1].campaign.event,'PTS-20261226');
 await live.click('[data-choice=interest]');await live.waitForSelector('#full:visible');assert.match(await live.locator('#receipt').innerText(),/interest has been recorded/);
 await live.click('#reset');await live.click('button[value=restart]');await live.waitForSelector('#quiz:visible');assert.equal(await live.locator('input:checked').count(),0);

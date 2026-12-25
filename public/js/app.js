@@ -8,6 +8,7 @@
   let current = 0;
   let assessment;
   let leadId;
+  let emailNote = '';
   let activeScreen = 'home';
   let saveVersion = 0;
   let saving = false;
@@ -87,6 +88,8 @@
   function showResult() {
     const profile = drawProfile('basic-panel');
     byId('basic-description').textContent = profile.description;
+    byId('email-note').textContent = emailNote;
+    byId('email-note').hidden = !emailNote;
     showScreen('result', 'result-title', profile.title + ' | PAID TO SPEAK');
   }
 
@@ -109,7 +112,6 @@
   byId('gate-unlock').addEventListener('click', () => gateOpen() && showResult());
 
   function showContact() {
-    participantService.configure();
     byId('motivation').textContent = questions.find(q => q.id === 'Q8').choices[assessment.motivation];
     showScreen('contact', 'contact-title', 'Contact | PAID TO SPEAK');
   }
@@ -153,9 +155,8 @@
     }
   }
 
-  byId('continue').addEventListener('click', showContact);
-  byId('read-profile').addEventListener('click', () => showFull());
-  byId('back-result').addEventListener('click', showResult);
+  byId('continue').addEventListener('click', () => showFull());
+  byId('back-result').addEventListener('click', () => renderQuestion(questions.length - 1));
   byId('session-profile').addEventListener('click', () => showFull());
   byId('back-contact').hidden = true;
   byId('edit-choice').addEventListener('click', showSession);
@@ -165,8 +166,12 @@
       contact: Object.fromEntries(['name','email','mobile','occupation'].map(k => [k,byId(k).value.trim()])), marketing: byId('marketing').checked, answers
     }), saved => {
       leadId = saved.leadId;
-      showSession();
-      byId('session-title').nextElementSibling.textContent = saved.emailStatus === 'submitted' ? 'Your profile email has been submitted for delivery.' : 'Your details have been saved. Your profile is available on screen.';
+      const email = byId('email').value.trim();
+      // Only claim "sent" when MailApp accepted it; quota or review states are still queued.
+      emailNote = saved.emailStatus === 'submitted'
+        ? 'A copy of your full profile has been sent to ' + email + '.'
+        : 'We\'ll email a copy of your full profile to ' + email + ' shortly.';
+      showGate();
     });
   });
   for (const button of document.querySelectorAll('[data-choice]')) {
@@ -246,8 +251,17 @@
 
     assessment = assessSpeaker(answers);
 
-    leadId = null;
-    showGate();
+    // ponytail: once a lead is saved, re-submitting after "Review answers" skips the form; the email keeps the first answers.
+    if (leadId) {
+      showGate();
+    } else {
+      byId('next').disabled = true;
+      participantService.configure().then(captureOn => {
+        byId('next').disabled = false;
+        // Capture switched off or unreachable: skip the form so the quiz still works.
+        captureOn ? showContact() : showGate();
+      });
+    }
     // Preserve the local completion event for existing listeners.
     document.dispatchEvent(new CustomEvent('assessment:complete', {
       detail: {answers: Object.freeze({...answers})}
@@ -267,6 +281,7 @@
     byId('lead-form').reset();
 
     leadId = assessment = null;
+    emailNote = '';
 
     byId('receipt').textContent = '';
     byId('motivation').textContent = '';

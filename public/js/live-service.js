@@ -4,18 +4,19 @@ const participantService = (() => {
   const submit=form.querySelector('button');
   submit.disabled=true;
   async function configure(){
-    if(saved){document.getElementById('availability').textContent='Your profile request was saved. Restart to begin a new assessment.';return;}
-    if(location.protocol==='file:' || saved) return;
+    if(saved){document.getElementById('availability').textContent='Your profile request was saved. Restart to begin a new assessment.';return true;}
+    if(location.protocol==='file:') return false;
     try{
       const response=await fetch('/api/profile',{cache:'no-store'});
       const config=await response.json();
-      if(!response.ok || !config.enabled || !config.notice) return;
+      if(!response.ok || !config.enabled || !config.notice) return false;
       enabled=true;
       document.getElementById('notice').textContent=config.notice;
-      document.getElementById('availability').textContent='Complete all four contact fields to request your email.';
+      document.getElementById('availability').textContent='All four fields are required.';
       document.getElementById('contact-fields').disabled=false;
       submit.disabled=false;
     }catch{ /* On-screen profiles remain available offline. */ }
+    return enabled;
   }
   async function request(data){
     if(!enabled)throw Error('Submission is unavailable. You can read your profile on screen.');
