@@ -2,7 +2,7 @@
   'use strict';
 
   const byId = id => document.getElementById(id);
-  const screens = ['home', 'quiz', 'result', 'contact', 'session', 'full'];
+  const screens = ['home', 'quiz', 'gate', 'result', 'contact', 'session', 'full'];
   const questions = assessmentQuestions;
   const answers = {};
   let current = 0;
@@ -11,6 +11,9 @@
   let activeScreen = 'home';
   let saveVersion = 0;
   let saving = false;
+  // ponytail: click, not follow, is all a browser can confirm. Kept for the tab's lifetime so restarts don't re-gate.
+  const gateClicks = {clicked_paid_to_speak: false, clicked_thriving_talents: false};
+  const gateOpen = () => Object.values(gateClicks).every(Boolean);
 
   
   const options = byId('options');
@@ -85,6 +88,30 @@
     const profile = drawProfile('basic-panel');
     byId('basic-description').textContent = profile.description;
     showScreen('result', 'result-title', profile.title + ' | PAID TO SPEAK');
+  }
+
+  function showGate() {
+    if (gateOpen()) return showResult();
+    showScreen('gate', 'gate-title', 'Unlock your result | PAID TO SPEAK');
+  }
+  function updateGate() {
+    const opened = Object.values(gateClicks).filter(Boolean).length;
+    for (const link of document.querySelectorAll('[data-gate]')) {
+      link.classList.toggle('done', gateClicks[link.dataset.gate]);
+      link.querySelector('.gate-state').textContent = gateClicks[link.dataset.gate] ? 'Opened ✓' : 'Open';
+    }
+    byId('gate-status').textContent = opened + ' of 2 pages opened.' + (opened === 2 ? ' Your result is unlocked.' : '');
+    byId('gate-unlock').disabled = !gateOpen();
+  }
+  for (const link of document.querySelectorAll('[data-gate]')) {
+    link.addEventListener('click', () => { gateClicks[link.dataset.gate] = true; updateGate(); });
+  }
+  byId('gate-unlock').addEventListener('click', () => gateOpen() && showResult());
+  const support = campaignConfig.supportContact;
+  if (support) {
+    byId('gate-support').textContent = support.label;
+    byId('gate-support').href = support.href;
+    byId('gate-support-line').hidden = false;
   }
 
   function showContact() {
@@ -226,7 +253,7 @@
     assessment = assessSpeaker(answers);
 
     leadId = null;
-    showResult();
+    showGate();
     // Preserve the local completion event for existing listeners.
     document.dispatchEvent(new CustomEvent('assessment:complete', {
       detail: {answers: Object.freeze({...answers})}

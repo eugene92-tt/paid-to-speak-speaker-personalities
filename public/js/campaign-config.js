@@ -2,7 +2,9 @@ const defaultCampaign = 'PTS-20261226';
 const campaignConfig = {
   trackingEnabled: true,
   events: {[defaultCampaign]: '26 December 2026 assessment'},
-  sources: {qr: 'QR link', link: 'Campaign link', direct: 'Direct'}
+  sources: {qr: 'QR link', link: 'Campaign link', direct: 'Direct'},
+  // TODO before launch: confirm the support contact shown on the Instagram gate.
+  supportContact: null // e.g. {label: 'hello@example.com', href: 'mailto:hello@example.com'}
 };
 function readCampaign(search) {
   const query = new URLSearchParams(search);

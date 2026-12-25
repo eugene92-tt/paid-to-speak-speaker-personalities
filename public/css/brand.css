@@ -49,3 +49,12 @@ progress,progress::-webkit-progress-bar{background:#dbe5ec}
 #headline{font-size:clamp(30px,8.6vw,62px)}@media(min-width:741px){#headline{font-size:clamp(40px,4.6vw,66px)}}
 #options label:has(:checked){background:#d9ecfc}
 .how li::before{font-variant-numeric:tabular-nums;min-width:2ch}
+/* Instagram gate */
+.gate-links{display:grid;gap:12px;margin:24px 0 12px}
+.gate-links a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;min-height:72px;border:1.5px solid #c5d3dc;border-radius:14px;background:#fff;transition:border-color .15s,background .15s}
+.gate-links a:hover{text-decoration:none;border-color:var(--blue);background:#f3f9fe}
+.gate-links b,.gate-links small{display:block}.gate-links small{color:var(--text);font-size:14px}
+.gate-state{flex:none;font-weight:700;font-size:15px;padding:8px 16px;border-radius:100px;background:var(--ink);color:#fff}
+.gate-links a.done{border-color:var(--ink);background:var(--blue-tint)}.gate-links a.done .gate-state{background:var(--blue);color:var(--ink)}
+#gate-status{font-weight:700;margin:18px 0 14px}.support{text-decoration:underline}
+#gate-unlock+.caption{margin-top:16px}

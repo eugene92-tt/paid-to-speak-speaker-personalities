@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
+const passGate=async p=>{assert.equal(await p.locator('#gate-unlock').isDisabled(),true);for(const link of await p.locator('[data-gate]').all()){assert.equal(await link.getAttribute('target'),'_blank');assert.match(await link.getAttribute('rel'),/noopener/);const [pop]=await Promise.all([p.waitForEvent('popup'),link.click()]);await pop.close();}assert.equal(await p.locator('#gate-unlock').isDisabled(),false);await p.click('#gate-unlock');};
 (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
 for(const width of [390,1440]){
 const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
@@ -9,7 +10,7 @@ await page.locator('#speakers').scrollIntoViewIfNeeded();
 await page.waitForFunction(()=>[...document.querySelectorAll('.portraits img,.brand img')].every(i=>i.complete&&i.naturalWidth>0));
 assert.equal(await page.locator('.portraits img').count(),4);
 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-await snap('speakers');await page.locator('.hero-cta').click();for(let n=1;n<=10;n++){await page.locator('input[value=B]').click();await page.click('#next');}
+await snap('speakers');await page.locator('.hero-cta').click();for(let n=1;n<=10;n++){await page.locator('input[value=B]').click();await page.click('#next');}await passGate(page);
 assert.match(await page.locator('#result-title').innerText(),/Inspirational/);await snap('result');await page.click('#continue');
 assert(await page.locator('#email').isDisabled());assert(await page.locator('#lead-form button').isDisabled());assert.equal(await page.locator('[href="#staff"]').count(),0);
 assert.equal(await page.locator('.skip').evaluate(a=>a.getBoundingClientRect().width),1);
@@ -28,6 +29,7 @@ for (const letter of 'ABCD') {
     await profilePage.locator('input[value='+letter+']').click();
     await profilePage.click('#next');
   }
+  await passGate(profilePage);
   await profilePage.click('#continue');
   await profilePage.click('#read-profile');
   const expected = await profilePage.evaluate(key=>({profile:speakerProfiles[key],tip:developmentTips[key]}),letter);
@@ -52,7 +54,7 @@ await live.route('https://pts.invalid/**',async route=>{
  await route.fulfill({path:file});
 });
 await live.goto('https://pts.invalid/?event=PTS-20261226&source=qr');
-await live.locator('.hero-cta').click();for(let n=0;n<10;n++){await live.locator('#options input').first().click();await live.click('#next');}
+await live.locator('.hero-cta').click();for(let n=0;n<10;n++){await live.locator('#options input').first().click();await live.click('#next');}await passGate(live);
 await live.click('#continue');await live.fill('#name','Sample Reader');await live.fill('#email','sample@example.invalid');await live.fill('#occupation','Sample educator');await live.fill('#mobile','abc');await live.click('#lead-form button');assert.equal(calls.length,0);
 await live.fill('#mobile','+60100000000');await live.click('#lead-form button');await live.waitForSelector('#contact .save-error:visible');await live.click('#lead-form button');await live.waitForSelector('#session:visible');
 assert.equal(calls[0].id,calls[1].id);assert.equal(calls[1].marketing,false);assert.equal(calls[1].campaign.event,'PTS-20261226');
