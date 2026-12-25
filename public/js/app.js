@@ -167,10 +167,7 @@
     }), saved => {
       leadId = saved.leadId;
       const email = byId('email').value.trim();
-      // Only claim "sent" when MailApp accepted it; quota or review states are still queued.
-      emailNote = saved.emailStatus === 'submitted'
-        ? 'A copy of your full profile has been sent to ' + email + '.'
-        : 'We\'ll email a copy of your full profile to ' + email + ' shortly.';
+      emailNote = 'We\'ll email a copy of your full profile to ' + email + ' shortly.';
       showGate();
     });
   });
