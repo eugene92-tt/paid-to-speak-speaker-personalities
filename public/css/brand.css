@@ -56,5 +56,5 @@ progress,progress::-webkit-progress-bar{background:#dbe5ec}
 .gate-links b,.gate-links small{display:block}.gate-links small{color:var(--text);font-size:14px}
 .gate-state{flex:none;font-weight:700;font-size:15px;padding:8px 16px;border-radius:100px;background:var(--ink);color:#fff}
 .gate-links a.done{border-color:var(--ink);background:var(--blue-tint)}.gate-links a.done .gate-state{background:var(--blue);color:var(--ink)}
-#gate-status{font-weight:700;margin:18px 0 14px}.support{text-decoration:underline}
+#gate-status{font-weight:700;margin:18px 0 14px}
 #gate-unlock+.caption{margin-top:16px}

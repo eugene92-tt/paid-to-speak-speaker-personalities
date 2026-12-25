@@ -107,12 +107,6 @@
     link.addEventListener('click', () => { gateClicks[link.dataset.gate] = true; updateGate(); });
   }
   byId('gate-unlock').addEventListener('click', () => gateOpen() && showResult());
-  const support = campaignConfig.supportContact;
-  if (support) {
-    byId('gate-support').textContent = support.label;
-    byId('gate-support').href = support.href;
-    byId('gate-support-line').hidden = false;
-  }
 
   function showContact() {
     participantService.configure();
