@@ -156,7 +156,6 @@
   }
 
   byId('continue').addEventListener('click', () => showFull());
-  byId('back-result').addEventListener('click', () => renderQuestion(questions.length - 1));
   byId('session-profile').addEventListener('click', () => showFull());
   byId('back-contact').hidden = true;
   byId('edit-choice').addEventListener('click', showSession);
@@ -248,17 +247,12 @@
 
     assessment = assessSpeaker(answers);
 
-    // ponytail: once a lead is saved, re-submitting after "Review answers" skips the form; the email keeps the first answers.
-    if (leadId) {
-      showGate();
-    } else {
-      byId('next').disabled = true;
-      participantService.configure().then(captureOn => {
-        byId('next').disabled = false;
-        // Capture switched off or unreachable: skip the form so the quiz still works.
-        captureOn ? showContact() : showGate();
-      });
-    }
+    byId('next').disabled = true;
+    participantService.configure().then(captureOn => {
+      byId('next').disabled = false;
+      // Capture switched off or unreachable: skip the form so the quiz still works.
+      captureOn ? showContact() : showGate();
+    });
     // Preserve the local completion event for existing listeners.
     document.dispatchEvent(new CustomEvent('assessment:complete', {
       detail: {answers: Object.freeze({...answers})}
@@ -266,7 +260,6 @@
   });
 
   byId('back').addEventListener('click', () => current ? renderQuestion(current - 1) : showHome());
-  byId('review').addEventListener('click', () => renderQuestion(questions.length - 1));
   byId('reset').addEventListener('click', () => {
     restartDialog.returnValue = '';
     restartDialog.showModal();
