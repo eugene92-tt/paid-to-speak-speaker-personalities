@@ -98,7 +98,7 @@
     const opened = Object.values(gateClicks).filter(Boolean).length;
     for (const link of document.querySelectorAll('[data-gate]')) {
       link.classList.toggle('done', gateClicks[link.dataset.gate]);
-      link.querySelector('.gate-state').textContent = gateClicks[link.dataset.gate] ? 'Opened ✓' : 'Open';
+      link.querySelector('.gate-state').textContent = gateClicks[link.dataset.gate] ? 'Opened ✓' : 'Open & follow';
     }
     byId('gate-status').textContent = opened + ' of 2 pages opened.' + (opened === 2 ? ' Your result is unlocked.' : '');
     byId('gate-unlock').disabled = !gateOpen();
